@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import type { Song, SessionPlaylist } from '../../../shared/types';
+import { excludeSongsAlreadyDetectedInCycle } from '../model/cycleSongs';
 import { sessionStorage } from '../storage/sessionStorage';
 
 /**
@@ -119,9 +120,9 @@ export function buildCyclePlaylist(
   }
 
   console.log('Current cycle:', cycle);
-  // Filter out songs already in cycle
-  const availableSongs = allSongs.filter(
-    (song) => !cycle!.songIds.includes(song.id),
+  const availableSongs = excludeSongsAlreadyDetectedInCycle(
+    allSongs,
+    cycle!.songIds,
   );
 
   // Select songs using mock algorithm

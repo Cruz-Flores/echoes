@@ -30,14 +30,19 @@ export function listCycleSongs(
   });
 }
 
+export function excludeSongsAlreadyDetectedInCycle<T extends { id: string }>(
+  songs: readonly T[],
+  cycleSongIds: readonly string[],
+): T[] {
+  const detectedIds = new Set(cycleSongIds);
+  return songs.filter((song) => !detectedIds.has(song.id));
+}
+
 export function listSongsMissingFromCycle(
   catalog: readonly SongIdentity[],
   cycleSongIds: readonly string[],
 ): SongLabel[] {
-  const dancedIds = new Set(cycleSongIds);
-
-  return catalog
-    .filter((song) => !dancedIds.has(song.id))
+  return excludeSongsAlreadyDetectedInCycle(catalog, cycleSongIds)
     .sort(
       (a, b) =>
         a.name.localeCompare(b.name, 'es') ||

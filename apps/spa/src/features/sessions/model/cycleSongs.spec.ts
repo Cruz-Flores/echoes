@@ -1,4 +1,5 @@
 import {
+  excludeSongsAlreadyDetectedInCycle,
   listCycleSongs,
   listSongsMissingFromCycle,
   missingSongsEmptyMessage,
@@ -22,6 +23,17 @@ describe('listCycleSongs', () => {
     expect(listCycleSongs(catalog, ['missing'])).toEqual([
       { id: 'missing', label: 'missing' },
     ]);
+  });
+});
+
+describe('excludeSongsAlreadyDetectedInCycle', () => {
+  it('keeps out of automatic selection every song the cycle already detected', () => {
+    expect(excludeSongsAlreadyDetectedInCycle(catalog, ['b', 'missing'])).toEqual(
+      [
+        { id: 'a', name: 'Alfa', level: 1, version: 'v2' },
+        { id: 'c', name: 'Alfa', level: 3, version: 'v1' },
+      ],
+    );
   });
 });
 

@@ -3,7 +3,12 @@ import { SongList } from '../../features/songs/ui/SongList';
 import { SessionStats } from '../../features/sessions/ui/SessionStats';
 import { LogOtherSong } from '../../features/sessions/ui/LogOtherSong';
 import { ActiveSessionLayout } from '../../features/sessions/ui/ActiveSessionLayout';
+import { AddSongsToSession } from '../../features/sessions/ui/AddSongsToSession';
 import { CycleOverview } from '../../features/sessions/ui/CycleOverview';
+import {
+  addSongsByHand,
+  songsInSessionOrder,
+} from '../../features/sessions/model/sessionSongs';
 import { useField } from '../../shared/hooks/useField';
 import { useToggle } from '../../shared/hooks/useToggle';
 import { useSongs } from '../../features/songs/hooks/useSong';
@@ -116,6 +121,22 @@ export const SessionPage = () => {
       console.error('Failed to close session:', error);
       alert('Failed to close session. Please try again.');
     }
+  };
+
+  const handleAddSongs = (chosenSongs: Song[]) => {
+    const playlist = sessionStorage.getSessionPlaylist();
+    if (!playlist) {
+      return;
+    }
+
+    const songIds = addSongsByHand(
+      playlist.songIds,
+      chosenSongs.map((song) => song.id),
+    );
+    sessionStorage.setSessionPlaylist({ ...playlist, songIds });
+    setSongs((currentSongs) =>
+      songsInSessionOrder([...currentSongs, ...chosenSongs], songIds),
+    );
   };
 
   const handleSongDanced = (songId: string) => {
@@ -251,6 +272,9 @@ export const SessionPage = () => {
                   sessionId={activeSessionId!}
                   onSongLogged={handleSongDanced}
                 />
+              </div>
+              <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                <AddSongsToSession onAddSongs={handleAddSongs} />
               </div>
               <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
                 <div className="flex items-center justify-between">
